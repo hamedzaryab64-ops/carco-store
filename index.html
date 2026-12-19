@@ -194,36 +194,7 @@ footer span { color: var(--gold); }
 </footer>
 
 <script>
-const products = [
-  {
-    id: 1,
-    name: "لنت ترمز جلو",
-    car: "پژو ۲۰۶",
-    category: "سیستم ترمز",
-    price: 1000000
-  },
-  {
-    id: 2,
-    name: "لنت ترمز عقب",
-    car: "پژو ۲۰۷",
-    category: "سیستم ترمز",
-    price: 0
-  },
-  {
-    id: 3,
-    name: "سیبک فرمان",
-    car: "پژو ۲۰۶",
-    category: "جلوبندی",
-    price: 0
-  },
-  {
-    id: 4,
-    name: "کمک فنر جلو",
-    car: "سمند",
-    category: "جلوبندی",
-    price: 0
-  }
-];
+let products = [];
 
 let cart = [];
 let currentCategory = "همه";
@@ -232,7 +203,42 @@ function money(value) {
   return value.toLocaleString("fa-IR");
 }
 
-function renderProducts() {
+const SUPABASE_URL = "https://jmyzhnmuoikhoemeswlp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Wnxa8rqidGzTO7WjkyRuuA_olU7fSui";
+
+async function loadProducts() {
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/products?select=*",
+      {
+        headers: {
+          apikey: SUPABASE_KEY
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("خطا در دریافت محصولات");
+    }
+
+    const data = await response.json();
+
+    products = data.map(p => ({
+      id: p.id,
+      name: p.name,
+      car: p.vehicle || "",
+      category: p.category || "",
+      price: Number(p.price) || 0
+    }));
+
+    renderProducts();
+
+  } catch (error) {
+    document.getElementById("productList").textContent =
+      "دریافت محصولات با خطا مواجه شد.";
+  }
+}
+  function renderProducts() {
   const query = document.getElementById("search").value.trim();
   const list = document.getElementById("productList");
 
@@ -297,7 +303,7 @@ function removeItem(index) {
   renderCart();
 }
 
-renderProducts();
+loadProducts();
 </script>
 </body>
 </html>
