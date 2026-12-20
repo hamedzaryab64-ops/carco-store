@@ -91,3 +91,22 @@ async function(e) {
     message.textContent = error.message;
   }
 };
+const logoutButton = document.createElement("button");
+logoutButton.textContent = "خروج مدیر";
+logoutButton.style.display = "none";
+document.querySelector("header nav").appendChild(logoutButton);
+
+adminButton.addEventListener("click", () => {
+  if (adminAccessToken) {
+    logoutButton.style.display = "inline-block";
+  }
+});
+
+logoutButton.onclick = () => {
+  adminAccessToken = null;
+  document.getElementById("adminPassword").value = "";
+  document.getElementById("adminMessage").textContent = "";
+  document.getElementById("adminLoginBox").style.display = "none";
+  adminButton.textContent = "ورود مدیر";
+  logoutButton.style.display = "none";
+};
