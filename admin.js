@@ -85,6 +85,9 @@ async function(e) {
 
     adminAccessToken = data.access_token;
     message.textContent = "ورود مدیر موفق بود!";
+    setTimeout(() => {
+  loginBox.style.display = "none";
+}, 1000);
     adminButton.textContent = "مدیر وارد شده";
 
   } catch (error) {
