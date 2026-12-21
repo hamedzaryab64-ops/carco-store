@@ -133,8 +133,8 @@ oldLogin.addEventListener("submit", () => {
       manageButton.style.display = "inline-block";
       clearInterval(timer);
     }
-  }, 500);
-  setTimeout(() => clearInterval(timer), 15000);
+  }, 300);
+  setTimeout(() => clearInterval(timer), 30000);
 });
 
 logoutButton.addEventListener("click", () => {
