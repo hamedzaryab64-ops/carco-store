@@ -89,6 +89,7 @@ async function(e) {
   loginBox.style.display = "none";
 }, 1000);
     adminButton.textContent = "مدیر وارد شده";
+    manageButton.style.display = "inline-block";
 logoutButton.style.display = "inline-block";
     
   } catch (error) {
