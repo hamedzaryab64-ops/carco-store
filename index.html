@@ -235,7 +235,7 @@ async function loadProducts() {
 
   } catch (error) {
     document.getElementById("productList").textContent =
-      "دریافت محصولات با خطا مواجه شد.";
+    "خطا: " + error.message;
   }
 }
   function renderProducts() {
