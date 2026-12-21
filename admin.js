@@ -114,3 +114,133 @@ logoutButton.onclick = () => {
   adminButton.textContent = "ورود مدیر";
   logoutButton.style.display = "none";
 };
+const manageButton = document.createElement("button");
+manageButton.textContent = "مدیریت محصولات";
+manageButton.style.display = "none";
+document.querySelector("header nav").appendChild(manageButton);
+
+const manageBox = document.createElement("div");
+manageBox.style.cssText =
+"display:none;background:#1c1c1c;padding:20px;margin:15px;border:1px solid #d6ad55;border-radius:12px;";
+
+document.body.insertBefore(manageBox, document.querySelector("footer"));
+
+const oldLogin = document.getElementById("adminLoginForm");
+
+oldLogin.addEventListener("submit", () => {
+  const timer = setInterval(() => {
+    if (adminAccessToken) {
+      manageButton.style.display = "inline-block";
+      clearInterval(timer);
+    }
+  }, 500);
+  setTimeout(() => clearInterval(timer), 15000);
+});
+
+logoutButton.addEventListener("click", () => {
+  manageButton.style.display = "none";
+  manageBox.style.display = "none";
+});
+
+manageButton.onclick = () => {
+  if (!adminAccessToken) return;
+  manageBox.style.display = "block";
+  showAdminProducts();
+  manageBox.scrollIntoView();
+};
+
+async function adminRequest(method, id, body) {
+  if (!adminAccessToken) throw new Error("ابتدا وارد شوید");
+
+  const url = SUPABASE_URL + "/rest/v1/products" +
+    (id != null ? "?id=eq." + encodeURIComponent(id) : "");
+
+  const response = await fetch(url, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_KEY,
+      Authorization: "Bearer " + adminAccessToken,
+      Prefer: "return=representation"
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+
+  if (!response.ok) throw new Error(await response.text());
+
+  const result = await response.json();
+  if (!result.length) throw new Error("عملیات انجام نشد");
+
+  await loadProducts();
+  renderProducts();
+  showAdminProducts();
+}
+
+function showAdminProducts() {
+  manageBox.innerHTML = "";
+
+  const title = document.createElement("h2");
+  title.textContent = "مدیریت محصولات CARCO";
+  manageBox.appendChild(title);
+
+  const add = document.createElement("button");
+  add.textContent = "➕ افزودن محصول";
+  add.onclick = () => editAdminProduct(null);
+  manageBox.appendChild(add);
+
+  products.forEach(p => {
+    const row = document.createElement("div");
+    row.style.cssText = "padding:15px;border-bottom:1px solid #555";
+
+    const name = document.createElement("p");
+    name.textContent = p.name + " - " + money(p.price) + " تومان";
+    row.appendChild(name);
+
+    const edit = document.createElement("button");
+    edit.textContent = "✏️ ویرایش";
+    edit.onclick = () => editAdminProduct(p);
+
+    const del = document.createElement("button");
+    del.textContent = "🗑 حذف";
+    del.onclick = async () => {
+      if (!confirm("محصول حذف شود؟")) return;
+      try {
+        await adminRequest("DELETE", p.id);
+      } catch (e) {
+        alert(e.message);
+      }
+    };
+
+    row.append(edit, del);
+    manageBox.appendChild(row);
+  });
+
+  const close = document.createElement("button");
+  close.textContent = "بستن پنل";
+  close.onclick = () => manageBox.style.display = "none";
+  manageBox.appendChild(close);
+}
+
+function editAdminProduct(p) {
+  const name = prompt("نام محصول:", p?.name || "");
+  if (!name?.trim()) return;
+
+  const vehicle = prompt("نام خودرو:", p?.car || "");
+  if (vehicle === null) return;
+
+  const category = prompt("دسته‌بندی:", p?.category || "");
+  if (category === null) return;
+
+  const raw = prompt("قیمت به تومان:", p?.price || 0);
+  if (raw === null) return;
+
+  const price = Number(raw);
+  if (!raw.trim() || !Number.isFinite(price) || price < 0) {
+    alert("قیمت معتبر وارد کنید");
+    return;
+  }
+
+  adminRequest(p ? "PATCH" : "POST", p?.id ?? null, {
+    name: name.trim(), vehicle, category, price
+  }).catch(e => alert(e.message));
+}
