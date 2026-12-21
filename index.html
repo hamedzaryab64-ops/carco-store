@@ -218,7 +218,7 @@ async function loadProducts() {
     );
 
     if (!response.ok) {
-      throw new Error("کد خطا: " + response.status);
+      throw new Error("کد خطا: " + response.status + " - " + await response.text());
     }
 
     const data = await response.json();
