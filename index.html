@@ -231,9 +231,7 @@ async function loadProducts() {
       price: Number(p.price) || 0
     }));
 
-        document.getElementById("productList").textContent =
-      "تعداد محصولات دریافتی: " + data.length;
-
+        renderProducts();
   } catch (error) {
     document.getElementById("productList").textContent =
     "خطا: " + error.message;
